@@ -1,0 +1,19 @@
+{
+  "name": "服装生产企业 ERP",
+  "short_name": "服装ERP",
+  "description": "服装生产企业内部 ERP：生产、库存、采购、销售履约与基础财务",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fa",
+  "theme_color": "#2f6fed",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232f6fed'/%3E%3Ctext x='256' y='340' font-size='260' text-anchor='middle'%3E%F0%9F%91%95%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
