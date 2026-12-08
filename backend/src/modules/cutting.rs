@@ -52,14 +52,20 @@ pub async fn list_tasks(
         keyword: q.keyword.clone(),
     };
     let kw = pq.keyword_like();
+    // 组级数据范围：按生产单所属组过滤裁床任务
+    let group_scope = user.group_scope();
 
     let total: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM cutting_tasks ct JOIN production_orders o ON o.id = ct.production_order_id
          WHERE ($1::text IS NULL OR ct.task_no ILIKE $1 OR o.order_no ILIKE $1)
-           AND ($2::uuid IS NULL OR ct.production_order_id = $2)",
+           AND ($2::uuid IS NULL OR ct.production_order_id = $2)
+           AND ($3::uuid[] IS NULL OR EXISTS (
+               SELECT 1 FROM production_order_groups pog
+               WHERE pog.production_order_id = ct.production_order_id AND pog.group_id = ANY($3)))",
     )
     .bind(&kw)
     .bind(q.production_order_id)
+    .bind(&group_scope)
     .fetch_one(&state.db)
     .await?;
 
@@ -77,10 +83,14 @@ pub async fn list_tasks(
          JOIN sizes sz ON sz.id = ct.size_id
          WHERE ($1::text IS NULL OR ct.task_no ILIKE $1 OR o.order_no ILIKE $1)
            AND ($2::uuid IS NULL OR ct.production_order_id = $2)
-         ORDER BY ct.created_at DESC LIMIT $3 OFFSET $4",
+           AND ($3::uuid[] IS NULL OR EXISTS (
+               SELECT 1 FROM production_order_groups pog
+               WHERE pog.production_order_id = ct.production_order_id AND pog.group_id = ANY($3)))
+         ORDER BY ct.created_at DESC LIMIT $4 OFFSET $5",
     )
     .bind(&kw)
     .bind(q.production_order_id)
+    .bind(&group_scope)
     .bind(pq.page_size())
     .bind((pq.page() - 1) * pq.page_size())
     .fetch_all(&state.db)

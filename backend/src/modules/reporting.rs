@@ -198,18 +198,22 @@ pub async fn list_reports(
     } else {
         q.employee_id
     };
+    // 组级数据范围：非全局用户仅可见所属组员工的报工（工人走本人过滤，不再叠加组过滤）
+    let group_scope = if own_only { None } else { user.group_scope() };
 
     let total: i64 = sqlx::query_scalar(&format!(
         "SELECT count(*) {} WHERE ($1::text IS NULL OR wr.report_no ILIKE $1 OR o.order_no ILIKE $1)
             AND ($2::text IS NULL OR wr.status = $2)
             AND ($3::uuid IS NULL OR wr.employee_id = $3)
-            AND ($4::uuid IS NULL OR wr.production_order_id = $4)",
+            AND ($4::uuid IS NULL OR wr.production_order_id = $4)
+            AND ($5::uuid[] IS NULL OR e.group_id = ANY($5))",
         report_from()
     ))
     .bind(&kw)
     .bind(&q.status)
     .bind(scope_emp)
     .bind(q.production_order_id)
+    .bind(&group_scope)
     .fetch_one(&state.db)
     .await?;
 
@@ -218,7 +222,8 @@ pub async fn list_reports(
             AND ($2::text IS NULL OR wr.status = $2)
             AND ($3::uuid IS NULL OR wr.employee_id = $3)
             AND ($4::uuid IS NULL OR wr.production_order_id = $4)
-         ORDER BY wr.created_at DESC LIMIT $5 OFFSET $6",
+            AND ($5::uuid[] IS NULL OR e.group_id = ANY($5))
+         ORDER BY wr.created_at DESC LIMIT $6 OFFSET $7",
         REPORT_SELECT,
         report_from()
     ))
@@ -226,6 +231,7 @@ pub async fn list_reports(
     .bind(&q.status)
     .bind(scope_emp)
     .bind(q.production_order_id)
+    .bind(&group_scope)
     .bind(pq.page_size())
     .bind((pq.page() - 1) * pq.page_size())
     .fetch_all(&state.db)
@@ -414,26 +420,36 @@ pub async fn list_rework(
         keyword: q.keyword.clone(),
     };
     let kw = pq.keyword_like();
+    // 组级数据范围：按生产单所属组过滤返工任务
+    let group_scope = user.group_scope();
 
     let total: i64 = sqlx::query_scalar(&format!(
         "SELECT count(*) {} WHERE ($1::text IS NULL OR rt.task_no ILIKE $1 OR o.order_no ILIKE $1)
-            AND ($2::text IS NULL OR rt.status = $2)",
+            AND ($2::text IS NULL OR rt.status = $2)
+            AND ($3::uuid[] IS NULL OR EXISTS (
+                SELECT 1 FROM production_order_groups pog
+                WHERE pog.production_order_id = rt.production_order_id AND pog.group_id = ANY($3)))",
         rework_from()
     ))
     .bind(&kw)
     .bind(&q.status)
+    .bind(&group_scope)
     .fetch_one(&state.db)
     .await?;
 
     let rows = sqlx::query(&format!(
         "SELECT {} AS data {} WHERE ($1::text IS NULL OR rt.task_no ILIKE $1 OR o.order_no ILIKE $1)
             AND ($2::text IS NULL OR rt.status = $2)
-         ORDER BY rt.created_at DESC LIMIT $3 OFFSET $4",
+            AND ($3::uuid[] IS NULL OR EXISTS (
+                SELECT 1 FROM production_order_groups pog
+                WHERE pog.production_order_id = rt.production_order_id AND pog.group_id = ANY($3)))
+         ORDER BY rt.created_at DESC LIMIT $4 OFFSET $5",
         REWORK_SELECT,
         rework_from()
     ))
     .bind(&kw)
     .bind(&q.status)
+    .bind(&group_scope)
     .bind(pq.page_size())
     .bind((pq.page() - 1) * pq.page_size())
     .fetch_all(&state.db)

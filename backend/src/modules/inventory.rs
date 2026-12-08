@@ -144,6 +144,7 @@ pub async fn list_material_stocks(
 pub struct TxnQuery {
     page: Option<i64>,
     page_size: Option<i64>,
+    keyword: Option<String>,
     material_id: Option<Uuid>,
     warehouse_id: Option<Uuid>,
 }
@@ -164,14 +165,18 @@ pub async fn list_material_txns(
     let pq = PageQuery {
         page: q.page,
         page_size: q.page_size,
-        keyword: None,
+        keyword: q.keyword.clone(),
     };
+    let kw = pq.keyword_like();
 
     let total: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM material_txns t
-         WHERE ($1::uuid IS NULL OR t.material_id = $1)
-           AND ($2::uuid IS NULL OR t.warehouse_id = $2)",
+         JOIN materials m ON m.id = t.material_id
+         WHERE ($1::text IS NULL OR t.txn_no ILIKE $1 OR m.code ILIKE $1 OR m.name ILIKE $1)
+           AND ($2::uuid IS NULL OR t.material_id = $2)
+           AND ($3::uuid IS NULL OR t.warehouse_id = $3)",
     )
+    .bind(&kw)
     .bind(q.material_id)
     .bind(q.warehouse_id)
     .fetch_one(&state.db)
@@ -189,10 +194,12 @@ pub async fn list_material_txns(
          FROM material_txns t
          JOIN materials m ON m.id = t.material_id
          JOIN warehouses w ON w.id = t.warehouse_id
-         WHERE ($1::uuid IS NULL OR t.material_id = $1)
-           AND ($2::uuid IS NULL OR t.warehouse_id = $2)
-         ORDER BY t.created_at DESC LIMIT $3 OFFSET $4",
+         WHERE ($1::text IS NULL OR t.txn_no ILIKE $1 OR m.code ILIKE $1 OR m.name ILIKE $1)
+           AND ($2::uuid IS NULL OR t.material_id = $2)
+           AND ($3::uuid IS NULL OR t.warehouse_id = $3)
+         ORDER BY t.created_at DESC LIMIT $4 OFFSET $5",
     )
+    .bind(&kw)
     .bind(q.material_id)
     .bind(q.warehouse_id)
     .bind(pq.page_size())

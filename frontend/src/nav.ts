@@ -37,8 +37,10 @@ export const NAV: NavGroup[] = [
     items: [
       { title: '材料库存', route: 'material-stocks', perm: 'manage_inventory', icon: 'Files' },
       { title: '材料调拨', route: 'material-transfers', perm: 'manage_inventory', icon: 'Switch' },
+      { title: '材料流水', route: 'material-txns', perm: 'manage_inventory', icon: 'List' },
       { title: '成品库存', route: 'finished-stocks', perm: 'manage_finished', icon: 'Goods' },
       { title: '成品入库', route: 'finished-inbounds', perm: 'manage_finished', icon: 'Download' },
+      { title: '成品流水', route: 'finished-txns', perm: 'manage_finished', icon: 'List' },
     ],
   },
   {

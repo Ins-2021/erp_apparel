@@ -37,8 +37,10 @@ const routes: RouteRecordRaw[] = [
 
       { path: 'material-stocks', name: 'material-stocks', component: () => import('@/views/inventory/MaterialStocks.vue'), meta: { title: '材料库存', perm: 'manage_inventory' } },
       { path: 'material-transfers', name: 'material-transfers', component: () => import('@/views/inventory/MaterialTransfers.vue'), meta: { title: '材料调拨', perm: 'manage_inventory' } },
+      { path: 'material-txns', name: 'material-txns', component: () => import('@/views/inventory/MaterialTxns.vue'), meta: { title: '材料流水', perm: 'manage_inventory' } },
       { path: 'finished-stocks', name: 'finished-stocks', component: () => import('@/views/finished/FinishedStocks.vue'), meta: { title: '成品库存', perm: 'manage_finished' } },
       { path: 'finished-inbounds', name: 'finished-inbounds', component: () => import('@/views/finished/FinishedInbounds.vue'), meta: { title: '成品入库', perm: 'manage_finished' } },
+      { path: 'finished-txns', name: 'finished-txns', component: () => import('@/views/finished/FinishedTxns.vue'), meta: { title: '成品流水', perm: 'manage_finished' } },
 
       { path: 'purchase-orders', name: 'purchase-orders', component: () => import('@/views/purchase/PurchaseOrders.vue'), meta: { title: '采购单', perm: 'manage_purchase' } },
       { path: 'purchase-orders/:id', name: 'purchase-order-detail', component: () => import('@/views/purchase/PurchaseOrderDetail.vue'), meta: { title: '采购单详情', perm: 'manage_purchase', hidden: true } },
