@@ -139,10 +139,10 @@ async function loadMine() {
 }
 
 function statusText(s: string) {
-  return { PENDING_REVIEW: '待审核', REVIEWED: '已审核', SETTLED: '已结算' }[s] || s
+  return ({ PENDING: '待审核', REVIEWED: '已审核', SETTLED: '已结算' } as any)[s] || s
 }
 function statusType(s: string) {
-  return ({ PENDING_REVIEW: 'warning', REVIEWED: 'success', SETTLED: 'info' } as any)[s] || ''
+  return ({ PENDING: 'warning', REVIEWED: 'success', SETTLED: 'info' } as any)[s] || ''
 }
 function fmt(t: string) {
   return new Date(t).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })

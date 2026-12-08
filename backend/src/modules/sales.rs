@@ -894,10 +894,18 @@ pub async fn cancel_shipment(
     Ok(Json(data))
 }
 
+#[derive(Deserialize)]
+struct BoardQuery {
+    page: Option<i64>,
+    page_size: Option<i64>,
+    keyword: Option<String>,
+}
+
 pub async fn fulfillment_board(
     State(state): State<AppState>,
     user: CurrentUser,
-) -> AppResult<Json<Value>> {
+    Query(q): Query<BoardQuery>,
+) -> AppResult<Json<Page<Value>>> {
     require_any(
         &[
             user.permissions.manage_sales,
@@ -906,6 +914,27 @@ pub async fn fulfillment_board(
         ],
         "查看履约看板",
     )?;
+    let pq = PageQuery {
+        page: q.page,
+        page_size: q.page_size,
+        keyword: q.keyword.clone(),
+    };
+    let kw = pq.keyword_like();
+    let (limit, offset) = pq.limit_offset();
+
+    let total: i64 = sqlx::query_scalar(
+        "SELECT count(*)
+         FROM sales_order_lines sol
+         JOIN sales_orders so ON so.id = sol.sales_order_id
+         JOIN customers c ON c.id = so.customer_id
+         JOIN styles st ON st.id = sol.style_id
+         WHERE so.status = 'CONFIRMED'
+           AND ($1::text IS NULL OR so.order_no ILIKE $1 OR c.name ILIKE $1
+                OR st.style_no ILIKE $1 OR st.name ILIKE $1)",
+    )
+    .bind(&kw)
+    .fetch_one(&state.db)
+    .await?;
 
     let rows = sqlx::query(
         "SELECT jsonb_build_object(
@@ -924,13 +953,19 @@ pub async fn fulfillment_board(
          JOIN colors col ON col.id = sol.color_id
          JOIN sizes sz ON sz.id = sol.size_id
          WHERE so.status = 'CONFIRMED'
-         ORDER BY so.order_no, st.style_no, col.name, sz.sort_order",
+           AND ($1::text IS NULL OR so.order_no ILIKE $1 OR c.name ILIKE $1
+                OR st.style_no ILIKE $1 OR st.name ILIKE $1)
+         ORDER BY so.order_no, st.style_no, col.name, sz.sort_order
+         LIMIT $2 OFFSET $3",
     )
+    .bind(&kw)
+    .bind(limit)
+    .bind(offset)
     .fetch_all(&state.db)
     .await?;
 
     let items: Vec<Value> = rows.iter().map(|r| r.get::<Value, _>("data")).collect();
-    Ok(Json(Value::Array(items)))
+    Ok(Json(Page::new(items, total, &pq)))
 }
 
 pub fn router() -> Router<AppState> {

@@ -11,7 +11,7 @@
         <template #prefix><el-icon><Search /></el-icon></template>
       </el-input>
       <el-select v-model="status" placeholder="全部状态" clearable style="width: 160px" @change="onFilter">
-        <el-option label="待审核" value="PENDING_REVIEW" />
+        <el-option label="待审核" value="PENDING" />
         <el-option label="已审核" value="REVIEWED" />
       </el-select>
       <el-button @click="onFilter">查询</el-button>
