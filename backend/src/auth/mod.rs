@@ -4,7 +4,7 @@ pub mod middleware;
 mod password;
 
 pub use current_user::CurrentUser;
-pub use password::{hash_password, validate_new_password, verify_password};
+pub use password::{hash_password, validate_new_password};
 
 use axum::extract::State;
 use axum::routing::{get, post};

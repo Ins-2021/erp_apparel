@@ -36,6 +36,7 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-erp}:${POSTGRES_PASSWORD:-erp_password}@postgres:5432/${POSTGRES_DB:-apparel_erp}
       REDIS_URL: redis://redis:6379
+      APP_ENV: ${APP_ENV:-development}
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
       JWT_TTL_MINUTES: ${JWT_TTL_MINUTES:-720}
       APP_BIND_ADDR: 0.0.0.0:8080

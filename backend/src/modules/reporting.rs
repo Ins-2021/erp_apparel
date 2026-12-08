@@ -159,7 +159,7 @@ pub async fn self_report(
 }
 
 #[derive(Deserialize)]
-struct ReportQuery {
+pub struct ReportQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -388,7 +388,7 @@ fn rework_from() -> &'static str {
 }
 
 #[derive(Deserialize)]
-struct ReworkQuery {
+pub struct ReworkQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     status: Option<String>,

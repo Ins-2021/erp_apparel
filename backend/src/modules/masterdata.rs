@@ -193,7 +193,7 @@ fn validate_employee(field: &str, val: Option<&str>) -> AppResult<()> {
 }
 
 #[derive(Deserialize)]
-struct MdQuery {
+pub struct MdQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -212,7 +212,7 @@ impl MdQuery {
 
 pub async fn list(
     State(state): State<AppState>,
-    user: CurrentUser,
+    _user: CurrentUser,
     Path(kind): Path<String>,
     Query(q): Query<MdQuery>,
 ) -> AppResult<Json<Page<Value>>> {
@@ -276,7 +276,7 @@ pub async fn get_one(
         .bind(id)
         .fetch_optional(&state.db)
         .await?;
-    let row = row.ok_or_else(|| AppError::NotFound("记录不存在".into()))?;
+    let row = row.ok_or_else(|| AppError::NotFound(format!("{}不存在", sp.label)))?;
     use sqlx::Row;
     Ok(Json(row.get::<Value, _>("data")))
 }

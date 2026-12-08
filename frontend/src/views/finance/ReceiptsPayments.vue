@@ -35,9 +35,7 @@
         <template #default="{ row }"><span class="money">￥{{ row.amount }}</span></template>
       </el-table-column>
       <el-table-column label="已核销" min-width="110" align="right">
-        <template #default="{ row }">
-          <span class="money">￥{{ allocatedOf(row).toFixed(2) }}</span>
-        </template>
+        <template #default="{ row }"><span class="money">￥{{ num(row.allocated_amount).toFixed(2) }}</span></template>
       </el-table-column>
       <el-table-column label="状态" width="110">
         <template #default="{ row }">
@@ -188,9 +186,6 @@ const suppliers = ref<any[]>([])
 const receivables = ref<any[]>([])
 const payables = ref<any[]>([])
 
-// 本次会话内已核销金额（后端列表未返回该字段）
-const allocatedMap = reactive<Record<string, number>>({})
-
 const dialog = ref(false)
 const saving = ref(false)
 const form = reactive<any>({
@@ -231,7 +226,7 @@ function num(v: any) {
   return parseFloat(v) || 0
 }
 function allocatedOf(row: any) {
-  return allocatedMap[row.id] || 0
+  return num(row.allocated_amount)
 }
 function allocStatusText(row: any) {
   const a = allocatedOf(row)
@@ -340,9 +335,7 @@ async function submitAllocate() {
       target_id: a.target_id,
       amount: String(a.amount),
     }))
-    const res: any = await financeApi.allocate(allocTarget.value.id, payload)
-    const sum = num(res?.allocated)
-    allocatedMap[allocTarget.value.id] = (allocatedMap[allocTarget.value.id] || 0) + sum
+    await financeApi.allocate(allocTarget.value.id, payload)
     ElMessage.success('核销成功')
     allocDialog.value = false
     await reload()

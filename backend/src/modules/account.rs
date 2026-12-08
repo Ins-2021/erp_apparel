@@ -13,7 +13,7 @@ use crate::pagination::{Page, PageQuery};
 use crate::state::AppState;
 
 #[derive(Deserialize)]
-struct AccountQuery {
+pub struct AccountQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

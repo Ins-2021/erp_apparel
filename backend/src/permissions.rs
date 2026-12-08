@@ -182,3 +182,60 @@ pub fn require_any(flags: &[bool], what: &str) -> Result<(), crate::error::AppEr
         Err(crate::error::AppError::Forbidden(format!("缺少权限：{what}")))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn admin_role_equals_all_permissions() {
+        assert_eq!(
+            Permissions::for_role("ADMIN").keys().len(),
+            Permissions::all().keys().len()
+        );
+    }
+
+    #[test]
+    fn worker_role_is_limited() {
+        let p = Permissions::for_role("WORKER");
+        assert!(p.submit_report);
+        assert!(p.view_self_report);
+        assert!(!p.manage_production);
+        assert!(!p.view_all_data);
+        assert_eq!(
+            p.keys(),
+            vec!["submit_report".to_string(), "view_self_report".to_string()]
+        );
+    }
+
+    #[test]
+    fn team_leader_sees_group_data_not_all() {
+        let p = Permissions::for_role("TEAM_LEADER");
+        assert!(p.view_group_data);
+        assert!(!p.view_all_data);
+        assert!(p.review_report);
+    }
+
+    #[test]
+    fn from_roles_unions_permissions() {
+        let roles = vec!["WORKER".to_string(), "FINANCE".to_string()];
+        let p = Permissions::from_roles(&roles);
+        assert!(p.submit_report); // 来自 WORKER
+        assert!(p.confirm_finance); // 来自 FINANCE
+        assert!(p.view_all_data); // 来自 FINANCE
+    }
+
+    #[test]
+    fn unknown_role_grants_nothing() {
+        assert!(Permissions::from_roles(&["NOPE".to_string()]).keys().is_empty());
+    }
+
+    #[test]
+    fn require_helpers() {
+        assert!(require_any(&[false, true], "x").is_ok());
+        assert!(require_any(&[false, false], "x").is_err());
+        assert!(Permissions::default().require(false, "x").is_err());
+        assert!(Permissions::all().require(true, "x").is_ok());
+    }
+}
+

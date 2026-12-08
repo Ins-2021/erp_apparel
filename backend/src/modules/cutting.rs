@@ -15,7 +15,7 @@ use crate::permissions::require_any;
 use crate::state::AppState;
 
 #[derive(Deserialize)]
-struct CuttingQuery {
+pub struct CuttingQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

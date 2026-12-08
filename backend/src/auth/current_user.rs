@@ -14,15 +14,11 @@ pub struct CurrentUser {
     pub roles: Vec<String>,
     pub permissions: Permissions,
     pub employee_id: Option<Uuid>,
+    /// 员工所属生产组（用于数据范围/组过滤），由中间件注入
+    #[allow(dead_code)]
     pub group_ids: Vec<Uuid>,
     pub must_change_password: bool,
     pub jti: String,
-}
-
-impl CurrentUser {
-    pub fn is_admin(&self) -> bool {
-        self.roles.iter().any(|r| r == "ADMIN")
-    }
 }
 
 #[axum::async_trait]

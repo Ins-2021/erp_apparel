@@ -18,7 +18,7 @@ use crate::state::AppState;
 use crate::timeutil;
 
 #[derive(Deserialize)]
-struct RateQuery {
+pub struct RateQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -124,7 +124,7 @@ pub async fn create_rate(
 }
 
 #[derive(Deserialize)]
-struct SettlementQuery {
+pub struct SettlementQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     status: Option<String>,

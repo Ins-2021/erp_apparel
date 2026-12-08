@@ -32,7 +32,7 @@ fn os_from() -> &'static str {
 }
 
 #[derive(Deserialize)]
-struct OsQuery {
+pub struct OsQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

@@ -54,7 +54,7 @@ async fn load_order_json(conn: &mut sqlx::PgConnection, id: Uuid) -> AppResult<V
 }
 
 #[derive(Deserialize)]
-struct OrderQuery {
+pub struct OrderQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -895,7 +895,7 @@ pub async fn cancel_shipment(
 }
 
 #[derive(Deserialize)]
-struct BoardQuery {
+pub struct BoardQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

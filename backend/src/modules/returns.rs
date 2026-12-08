@@ -58,7 +58,7 @@ async fn load_return_json(conn: &mut sqlx::PgConnection, id: Uuid) -> AppResult<
 }
 
 #[derive(Deserialize)]
-struct ReturnQuery {
+pub struct ReturnQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

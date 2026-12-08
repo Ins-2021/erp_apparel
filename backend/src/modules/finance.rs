@@ -20,7 +20,7 @@ use crate::timeutil;
 // ============ 应收 / 应付 ============
 
 #[derive(Deserialize)]
-struct ReceivableQuery {
+pub struct ReceivableQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -89,7 +89,7 @@ pub async fn list_receivables(
 }
 
 #[derive(Deserialize)]
-struct PayableQuery {
+pub struct PayableQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -248,7 +248,7 @@ pub async fn create_payable(
 // ============ 收付款 ============
 
 #[derive(Deserialize)]
-struct ReceiptPaymentQuery {
+pub struct ReceiptPaymentQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     direction: Option<String>,
@@ -292,7 +292,19 @@ pub async fn list_receipts_payments(
             'id', rp.id, 'pv_no', rp.pv_no, 'direction', rp.direction,
             'party_type', rp.party_type, 'party_id', rp.party_id,
             'party_name', CASE WHEN rp.party_type = 'CUSTOMER' THEN c.name ELSE s.name END,
-            'amount', rp.amount::text, 'method', rp.method, 'remark', rp.remark, 'created_at', rp.created_at
+            'amount', rp.amount::text,
+            'allocated_amount', COALESCE((SELECT SUM(pa.amount) FROM payment_allocations pa
+                                          WHERE pa.receipt_payment_id = rp.id), 0)::text,
+            'remaining_amount', (rp.amount - COALESCE((SELECT SUM(pa.amount) FROM payment_allocations pa
+                                                       WHERE pa.receipt_payment_id = rp.id), 0))::text,
+            'status', CASE
+                WHEN COALESCE((SELECT SUM(pa.amount) FROM payment_allocations pa
+                               WHERE pa.receipt_payment_id = rp.id), 0) <= 0 THEN 'UNALLOCATED'
+                WHEN COALESCE((SELECT SUM(pa.amount) FROM payment_allocations pa
+                               WHERE pa.receipt_payment_id = rp.id), 0) >= rp.amount THEN 'SETTLED'
+                ELSE 'PARTIAL'
+            END,
+            'method', rp.method, 'remark', rp.remark, 'created_at', rp.created_at
          ) AS data
          FROM receipts_payments rp
          LEFT JOIN customers c ON rp.party_type = 'CUSTOMER' AND c.id = rp.party_id
@@ -489,7 +501,7 @@ pub async fn allocate_receipt_payment(
 // ============ 费用 ============
 
 #[derive(Deserialize)]
-struct ExpenseQuery {
+pub struct ExpenseQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

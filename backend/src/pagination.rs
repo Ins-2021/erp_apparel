@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 #[derive(Debug, Deserialize)]
 pub struct PageQuery {
@@ -48,6 +47,58 @@ impl<T> Page<T> {
     }
 }
 
-pub fn to_json<T: Serialize>(v: &T) -> Value {
-    serde_json::to_value(v).unwrap_or(Value::Null)
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn q(page: Option<i64>, page_size: Option<i64>, keyword: Option<&str>) -> PageQuery {
+        PageQuery {
+            page,
+            page_size,
+            keyword: keyword.map(|s| s.to_string()),
+        }
+    }
+
+    #[test]
+    fn defaults_are_page1_size20() {
+        let q = q(None, None, None);
+        assert_eq!(q.page(), 1);
+        assert_eq!(q.page_size(), 20);
+        assert_eq!(q.limit_offset(), (20, 0));
+    }
+
+    #[test]
+    fn page_and_size_are_clamped() {
+        let q = q(Some(0), Some(9999), None);
+        assert_eq!(q.page(), 1);
+        assert_eq!(q.page_size(), 200);
+        assert_eq!(q.limit_offset(), (200, 0));
+    }
+
+    #[test]
+    fn offset_skips_previous_pages() {
+        let q = q(Some(3), Some(10), None);
+        assert_eq!(q.limit_offset(), (10, 20));
+    }
+
+    #[test]
+    fn keyword_like_trims_and_wraps() {
+        assert_eq!(q(None, None, Some("  ab ")).keyword_like().as_deref(), Some("%ab%"));
+    }
+
+    #[test]
+    fn blank_keyword_is_none() {
+        assert_eq!(q(None, None, Some("   ")).keyword_like(), None);
+        assert_eq!(q(None, None, None).keyword_like(), None);
+    }
+
+    #[test]
+    fn page_new_carries_metadata() {
+        let q = q(Some(2), Some(5), None);
+        let p = Page::new(vec![1, 2, 3], 42, &q);
+        assert_eq!(p.items, vec![1, 2, 3]);
+        assert_eq!(p.total, 42);
+        assert_eq!(p.page, 2);
+        assert_eq!(p.page_size, 5);
+    }
 }

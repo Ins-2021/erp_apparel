@@ -50,7 +50,7 @@ async fn load_purchase_order_json(exec: &mut sqlx::PgConnection, id: Uuid) -> Ap
 }
 
 #[derive(Deserialize)]
-struct PoQuery {
+pub struct PoQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -273,7 +273,7 @@ async fn load_receipt_json(exec: &mut sqlx::PgConnection, id: Uuid) -> AppResult
 }
 
 #[derive(Deserialize)]
-struct ReceiptQuery {
+pub struct ReceiptQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -585,7 +585,7 @@ fn reversal_from() -> &'static str {
 }
 
 #[derive(Deserialize)]
-struct ReversalQuery {
+pub struct ReversalQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

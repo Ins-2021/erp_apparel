@@ -111,7 +111,7 @@ async fn load_inbound_json(conn: &mut sqlx::PgConnection, id: Uuid) -> AppResult
 }
 
 #[derive(Deserialize)]
-struct StockQuery {
+pub struct StockQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -177,7 +177,7 @@ pub async fn list_stocks(
 }
 
 #[derive(Deserialize)]
-struct TxnQuery {
+pub struct TxnQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -246,7 +246,7 @@ pub async fn list_txns(
 }
 
 #[derive(Deserialize)]
-struct InboundQuery {
+pub struct InboundQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

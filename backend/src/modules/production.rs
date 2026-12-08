@@ -1,5 +1,5 @@
 use axum::extract::{Path, Query, State};
-use axum::routing::{get, patch, post};
+use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -15,7 +15,7 @@ use crate::permissions::require_any;
 use crate::state::AppState;
 
 #[derive(Deserialize)]
-struct OrderQuery {
+pub struct OrderQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

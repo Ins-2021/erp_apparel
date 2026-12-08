@@ -71,7 +71,7 @@ pub async fn apply_material_stock(
 }
 
 #[derive(Deserialize)]
-struct StockQuery {
+pub struct StockQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,
@@ -141,7 +141,7 @@ pub async fn list_material_stocks(
 }
 
 #[derive(Deserialize)]
-struct TxnQuery {
+pub struct TxnQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     material_id: Option<Uuid>,
@@ -239,7 +239,7 @@ async fn load_transfer_json(exec: &mut sqlx::PgConnection, id: Uuid) -> AppResul
 }
 
 #[derive(Deserialize)]
-struct TransferQuery {
+pub struct TransferQuery {
     page: Option<i64>,
     page_size: Option<i64>,
     keyword: Option<String>,

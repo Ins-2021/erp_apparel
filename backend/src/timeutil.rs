@@ -38,7 +38,35 @@ pub fn month_range(month: &str) -> AppResult<(DateTime<FixedOffset>, DateTime<Fi
     Ok((start, end))
 }
 
-/// 当前北京时间所在自然月 "YYYY-MM"
-pub fn current_month() -> String {
-    now().format("%Y-%m").to_string()
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn offset_is_utc_plus_8() {
+        assert_eq!(offset().local_minus_utc(), 8 * 3600);
+    }
+
+    #[test]
+    fn month_range_mid_year() {
+        let (start, end) = month_range("2026-02").unwrap();
+        assert_eq!(start.format("%Y-%m-%d %H:%M").to_string(), "2026-02-01 00:00");
+        assert_eq!(end.format("%Y-%m-%d %H:%M").to_string(), "2026-03-01 00:00");
+    }
+
+    #[test]
+    fn month_range_december_rolls_to_next_year() {
+        let (start, end) = month_range("2026-12").unwrap();
+        assert_eq!(start.format("%Y-%m-%d").to_string(), "2026-12-01");
+        assert_eq!(end.format("%Y-%m-%d").to_string(), "2027-01-01");
+    }
+
+    #[test]
+    fn month_range_rejects_bad_input() {
+        assert!(month_range("2026").is_err());
+        assert!(month_range("2026-13").is_err());
+        assert!(month_range("2026-00").is_err());
+        assert!(month_range("abcd-01").is_err());
+        assert!(month_range("2026-ab").is_err());
+    }
 }

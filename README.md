@@ -101,13 +101,14 @@ npm run build    # 类型检查 + 生产构建，产物在 dist/
 | --- | --- | --- |
 | `DATABASE_URL` | `postgres://erp:erp_password@localhost:5432/apparel_erp` | PostgreSQL 连接串 |
 | `REDIS_URL` | `redis://localhost:6379` | Redis 连接串 |
+| `APP_ENV` | `development` | 运行环境；设为 `production` 时启动强制校验安全项 |
 | `JWT_SECRET` | `dev-secret-change-me` | JWT 签名密钥（生产必改） |
 | `JWT_TTL_MINUTES` | `720` | 会话有效期（分钟） |
 | `APP_BIND_ADDR` | `0.0.0.0:8080` | 监听地址 |
-| `CORS_ORIGINS` | `*` | 允许跨域来源，逗号分隔 |
+| `CORS_ORIGINS` | `*` | 允许跨域来源，逗号分隔（生产禁止 `*`） |
 | `DB_MAX_CONNECTIONS` | `10` | 连接池上限 |
 | `ADMIN_USERNAME` | `admin` | 初始管理员用户名 |
-| `ADMIN_PASSWORD` | `admin12345` | 初始管理员密码 |
+| `ADMIN_PASSWORD` | `admin12345` | 初始管理员密码（生产必改） |
 | `RUST_LOG` | `info,sqlx=warn` | 日志级别 |
 
 ---
@@ -214,6 +215,6 @@ npm run build    # 类型检查 + 生产构建，产物在 dist/
 
 ## 九、注意事项
 
-- 生产环境请务必修改 `JWT_SECRET` 与 `ADMIN_PASSWORD`。
+- 生产环境请务必修改 `JWT_SECRET` 与 `ADMIN_PASSWORD`，并将 `CORS_ORIGINS` 设为具体来源；设置 `APP_ENV=production` 后，若仍使用默认密钥/密码或 `CORS_ORIGINS=*`，后端将在启动时直接拒绝启动（开发环境仅打印告警）。
 - 数据持久化在 Docker 卷 `pg_data`、`redis_data`；`docker compose down -v` 会清空。
 - 金额字段在 JSON 中以字符串返回（`rust_decimal` 十进制精确表示）。
